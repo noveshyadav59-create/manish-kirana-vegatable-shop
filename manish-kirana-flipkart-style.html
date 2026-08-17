@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manish Kirana Store & Vegetable Shop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f1f3f6;color:#222}
+header{background:#2874f0;color:#fff;position:sticky;top:0;z-index:10}
+.top{display:flex;align-items:center;gap:12px;padding:12px;max-width:1100px;margin:auto}
+.logo{font-size:20px;font-weight:700;white-space:nowrap}.search{flex:1;padding:12px;border:0;border-radius:4px;font-size:15px}
+.cart{background:#fff;color:#2874f0;border:0;border-radius:4px;padding:11px 14px;font-weight:bold}
+.hero{background:#fff;margin:12px auto;padding:20px;max-width:1100px;border-radius:8px}
+.hero h1{margin:0 0 6px}.hero p{margin:5px 0;color:#555}
+.tabs{display:flex;gap:8px;overflow:auto;margin:12px auto;max-width:1100px}
+.tabs button{border:0;background:#fff;padding:10px 16px;border-radius:20px;white-space:nowrap}
+.products{max-width:1100px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;padding:0 12px 120px}
+.card{background:#fff;border-radius:8px;padding:14px;box-shadow:0 1px 4px #ddd}
+.pic{height:110px;background:#eef4ff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:52px}
+.card h3{font-size:16px;margin:10px 0 5px}.price{font-weight:bold;font-size:18px}
+.unit{font-size:12px;color:#777}.actions{display:flex;gap:6px;margin-top:10px}.actions button{flex:1;padding:9px;border:0;border-radius:5px;font-weight:bold}
+.add{background:#ff9f00;color:#fff}.buy{background:#fb641b;color:#fff}
+#cartPanel{display:none;position:fixed;inset:0;background:#0008;z-index:20}
+.panel{background:#fff;width:min(500px,94%);max-height:90vh;overflow:auto;margin:5vh auto;border-radius:10px;padding:18px}
+.row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ddd;padding:10px 0}
+.qty button{border:1px solid #ccc;background:#fff;padding:4px 9px}.form input,.form textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #ccc;border-radius:5px}
+.order{width:100%;padding:13px;background:#25d366;color:#fff;border:0;border-radius:6px;font-size:16px;font-weight:bold}
+.close{float:right;border:0;background:#eee;border-radius:50%;width:32px;height:32px}
+footer{background:#172337;color:#fff;text-align:center;padding:20px}
+@media(max-width:500px){.logo{font-size:16px}.top{gap:6px}.search{min-width:0}.hero{margin:8px}.products{grid-template-columns:repeat(2,1fr);padding:0 8px 120px}.card{padding:10px}.pic{height:90px;font-size:40px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+<div class="logo">Manish Store</div>
+<input id="search" class="search" placeholder="🔍 सामान खोजें..." oninput="render()">
+<button class="cart" onclick="openCart()">🛒 <span id="count">0</span></button>
+</div></header>
+
+<section class="hero">
+<h1>🛍️ Manish Kirana Store & Vegetable Shop</h1>
+<p>Fresh Vegetables • Grocery • Daily Essentials</p>
+<p>📍 Singhawali Ahir • ⏰ Open 24×7</p>
+</section>
+
+<div class="tabs">
+<button onclick="setCat('All')">All</button><button onclick="setCat('Biscuits')">🍪 Biscuits</button>
+<button onclick="setCat('Dal')">🌾 Dal</button><button onclick="setCat('Oil')">🛢️ Oil</button>
+<button onclick="setCat('Vegetable')">🥦 Vegetables</button>
+</div>
+
+<main id="products" class="products"></main>
+
+<footer>© 2026 Manish Kirana Store & Vegetable Shop<br>📞 6395418703 • Singhawali Ahir</footer>
+
+<div id="cartPanel">
+<div class="panel">
+<button class="close" onclick="closeCart()">✕</button><h2>🛒 Your Cart</h2>
+<div id="cart"></div><h3 id="total">Total: ₹0</h3>
+<div class="form">
+<input id="name" placeholder="आपका नाम">
+<input id="phone" placeholder="मोबाइल नंबर">
+<textarea id="address" rows="3" placeholder="Delivery address"></textarea>
+</div>
+<button class="order" onclick="placeOrder()">📲 WhatsApp पर Order करें</button>
+</div></div>
+
+<script>
+const products=[
+['Parle-G','Biscuits',5,'🍪','packet'],['Good Day','Biscuits',10,'🍪','packet'],['CNC','Biscuits',5,'🍪','packet'],
+['Masur Dal','Dal',120,'🌾','kg'],['Chana Dal','Dal',100,'🌾','kg'],['Harrar Dal','Dal',150,'🌾','kg'],
+['Mustard Oil','Oil',180,'🛢️','liter'],['Refined Oil','Oil',130,'🛢️','liter'],
+['Potato','Vegetable',20,'🥔','kg'],['Tomato','Vegetable',50,'🍅','kg'],['Onion','Vegetable',40,'🧅','kg'],['Ladyfinger','Vegetable',50,'🥬','kg']
+];
+let cat='All', cart={};
+function setCat(c){cat=c;render()}
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let list=products.filter(p=>(cat==='All'||p[1]===cat)&&p[0].toLowerCase().includes(q));
+document.getElementById('products').innerHTML=list.map((p,i)=>{
+let key=products.indexOf(p);return `<div class="card"><div class="pic">${p[3]}</div><h3>${p[0]}</h3><div class="price">₹${p[2]} <span class="unit">/ ${p[4]}</span></div><div class="actions"><button class="add" onclick="add(${key})">Add to Cart</button><button class="buy" onclick="buy(${key})">Buy Now</button></div></div>`}).join('');
+updateCount()
+}
+function add(i){cart[i]=(cart[i]||0)+1;updateCount()}
+function buy(i){add(i);openCart()}
+function updateCount(){document.getElementById('count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}
+function openCart(){renderCart();document.getElementById('cartPanel').style.display='block'}
+function closeCart(){document.getElementById('cartPanel').style.display='none'}
+function renderCart(){
+let total=0, html='';
+Object.entries(cart).forEach(([i,q])=>{let p=products[i],sum=p[2]*q;total+=sum;
+html+=`<div class="row"><div><b>${p[3]} ${p[0]}</b><br>₹${p[2]} × ${q} = ₹${sum}</div><div class="qty"><button onclick="change(${i},-1)">−</button> ${q} <button onclick="change(${i},1)">+</button></div></div>`});
+document.getElementById('cart').innerHTML=html||'<p>Cart खाली है।</p>';document.getElementById('total').textContent='Total: ₹'+total
+}
+function change(i,n){cart[i]=(cart[i]||0)+n;if(cart[i]<=0)delete cart[i];updateCount();renderCart()}
+function placeOrder(){
+if(!Object.keys(cart).length)return alert('पहले सामान Cart में जोड़ें।');
+let name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim(),address=document.getElementById('address').value.trim();
+if(!name||!phone||!address)return alert('नाम, मोबाइल और पता भरें।');
+let lines=['🛒 *Manish Kirana Store Order*','',`👤 Name: ${name}`,`📱 Phone: ${phone}`,`📍 Address: ${address}`,'','*Items:*'],total=0;
+Object.entries(cart).forEach(([i,q])=>{let p=products[i],s=p[2]*q;total+=s;lines.push(`• ${p[0]} × ${q} = ₹${s}`)});
+lines.push('',`💰 *Total: ₹${total}*`);
+location.href='https://wa.me/916395418703?text='+encodeURIComponent(lines.join('\\n'))
+}
+render();
+</script>
+</body></html>
